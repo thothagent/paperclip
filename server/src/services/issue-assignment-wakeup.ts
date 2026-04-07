@@ -41,7 +41,20 @@ export function queueIssueAssignmentWakeup(input: {
       contextSnapshot: { issueId: input.issue.id, source: input.contextSource },
     })
     .catch((err) => {
-      logger.warn({ err, issueId: input.issue.id }, "failed to wake assignee on issue assignment");
+      // Paused/terminated agents are expected to skip wakeup — log at INFO, not WARN
+      const isExpectedStateBlock =
+        err.status === 409 &&
+        (err.details?.status === "paused" || err.details?.status === "terminated");
+
+      if (isExpectedStateBlock) {
+        logger.info(
+          { agentStatus: err.details?.status, issueId: input.issue.id },
+          "Agent is paused, skipping wakeup on assignment",
+        );
+      } else {
+        logger.warn({ err, issueId: input.issue.id }, "failed to wake assignee on issue assignment");
+      }
+
       if (input.rethrowOnError) throw err;
       return null;
     });

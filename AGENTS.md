@@ -199,3 +199,14 @@ PR #2218 (`feat/external-adapter-phase1`) adds external adapter support. See roo
 - `createServerAdapter()` must include ALL optional fields (especially `detectModel`)
 - Built-in UI adapters can shadow external plugin parsers — remove built-in when fully externalizing
 - Reference external adapters: Hermes (`@henkey/hermes-paperclip-adapter` or `file:`) and Droid (npm)
+
+## 12. Commenting on Issues (Critical — Always Required)
+
+When working on Paperclip issues, you **must** leave comments at these points:
+
+1. **At major milestones** — whenever you hit a meaningful intermediate step (research done, first draft written, QA ready, blocked, etc.)
+2. **When you complete the issue** — what specifically was done, with verification evidence
+3. **When you hand off or delegate** — who you handed to and what they need to know
+4. **When you are blocked** — what you tried, what failed, what you need to unblock
+
+Comments are the primary signal to the board and human teammates. A task is not done until the issue has a comment describing what was done and what the outcome was. Do not leave the issue silent — even a brief "Done. X files changed. [link or summary]" matters.
