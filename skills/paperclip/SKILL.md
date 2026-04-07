@@ -183,6 +183,7 @@ Authorized managers can install company skills independently of hiring, then ass
 If you are asked to install a skill for the company or an agent you MUST read:
 `skills/paperclip/references/company-skills.md`
 
+<<<<<<< Updated upstream
 ## Routines
 
 Routines are recurring tasks. Each time a routine fires it creates an execution issue assigned to the routine's agent — the agent picks it up in the normal heartbeat flow.
@@ -193,6 +194,39 @@ Routines are recurring tasks. Each time a routine fires it creates an execution 
 
 If you are asked to create or manage routines you MUST read:
 `skills/paperclip/references/routines.md`
+## Batch API Calls (Critical — Avoid Timeouts)
+
+Sequential `curl` commands cause timeouts. Each terminal preparation takes 0.5–1s, so 20+ calls exceeds the heartbeat window. **Always use Python scripts for multiple API calls.**
+
+```python
+import json, subprocess, sys
+
+API = "http://127.0.0.1:3101/api"
+AGENT_ID = "b4a62b41-fd13-4314-bd55-f7203b551f0e"
+COMPANY_ID = "75270a82-da27-442c-95c5-484cd461072e"
+RUN_ID = "b0ae9651-034c-422a-b5b4-c65071d5eed5"
+
+def api(method, path, data=None):
+    cmd = ["curl", "-s", "-X", method, f"{API}{path}",
+           "-H", f"Authorization: Bearer $PAPERCLIP_API_KEY",
+           "-H", "Content-Type: application/json",
+           "-H", f"X-Paperclip-Run-Id: {RUN_ID}"]
+    if data:
+        cmd += ["-d", json.dumps(data)]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    return json.loads(r.stdout)
+
+# Example: create multiple issues
+issues = [
+    {"title": "Issue 1", "priority": "high", "goalId": "..."},
+    {"title": "Issue 2", "priority": "medium", "goalId": "..."},
+]
+for iss in issues:
+    result = api("POST", f"/companies/{COMPANY_ID}/issues", {**iss, "assigneeAgentId": AGENT_ID})
+    print(result.get("identifier", "error"))
+```
+
+Use Python for: creating multiple issues, fetching multiple issue details, posting multiple comments, listing agents/projects in bulk.
 
 ## Critical Rules
 
